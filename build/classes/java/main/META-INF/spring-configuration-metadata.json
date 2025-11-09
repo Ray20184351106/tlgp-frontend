@@ -1,0 +1,35 @@
+{
+  "groups": [
+    {
+      "name": "app.jwt",
+      "type": "com.example.demo.JwtProperties",
+      "sourceType": "com.example.demo.JwtProperties"
+    }
+  ],
+  "properties": [
+    {
+      "name": "app.jwt.access-token-expiration",
+      "type": "java.lang.Long",
+      "sourceType": "com.example.demo.JwtProperties",
+      "defaultValue": 0
+    },
+    {
+      "name": "app.jwt.expiration",
+      "type": "java.lang.Long",
+      "sourceType": "com.example.demo.JwtProperties",
+      "defaultValue": 0
+    },
+    {
+      "name": "app.jwt.refresh-token-expiration",
+      "type": "java.lang.Long",
+      "sourceType": "com.example.demo.JwtProperties",
+      "defaultValue": 0
+    },
+    {
+      "name": "app.jwt.secret",
+      "type": "java.lang.String",
+      "sourceType": "com.example.demo.JwtProperties"
+    }
+  ],
+  "hints": []
+}

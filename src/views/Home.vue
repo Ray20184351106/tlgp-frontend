@@ -1,172 +1,209 @@
 <template>
   <div class="home-container">
-    <el-container>
-      <el-header>
+    <div class="container">
+      <header class="header">
         <div class="header-content">
           <div class="left">
             <h2>股票信息查看系统</h2>
-            <el-input
-              v-model="searchQuery"
-              placeholder="搜索股票代码/名称"
-              class="search-input"
-              :prefix-icon="Search"
-              @keyup.enter="handleSearch"
-            >
-              <template #append>
-                <el-button :icon="Search" @click="handleSearch">搜索</el-button>
-              </template>
-            </el-input>
+            <div class="search-input-wrapper">
+              <input
+                v-model="searchQuery"
+                type="text"
+                placeholder="搜索股票代码/名称"
+                class="search-input"
+                @keyup.enter="handleSearch"
+              />
+              <button class="search-button" @click="handleSearch">
+                <Icon name="Search" size="16px" />
+              </button>
+            </div>
           </div>
           <div class="right">
             <span class="welcome-text">欢迎回来，{{ username }}</span>
-            <el-button type="danger" @click="handleLogout">退出登录</el-button>
+            <button class="btn btn-danger" @click="handleLogout">退出登录</button>
           </div>
         </div>
-      </el-header>
+      </header>
 
-      <el-main>
+      <main class="main">
         <!-- 市场指数展示 -->
-        <el-row :gutter="20" class="market-indices">
-          <el-col :span="8">
-            <el-card shadow="hover">
-              <template #header>
-                <div class="index-header">
-                  <span>上证指数</span>
-                  <span class="price up">3,386.23</span>
-                </div>
-              </template>
-              <div class="index-content">
-                <span class="change up">+21.32</span>
-                <span class="change-percent up">+0.63%</span>
-              </div>
-            </el-card>
-          </el-col>
-          <el-col :span="8">
-            <el-card shadow="hover">
-              <template #header>
-                <div class="index-header">
-                  <span>深证成指</span>
-                  <span class="price down">11,236.32</span>
-                </div>
-              </template>
-              <div class="index-content">
-                <span class="change down">-52.65</span>
-                <span class="change-percent down">-0.47%</span>
-              </div>
-            </el-card>
-          </el-col>
-          <el-col :span="8">
-            <el-card shadow="hover">
-              <template #header>
-                <div class="index-header">
-                  <span>创业板指</span>
-                  <span class="price up">2,286.45</span>
-                </div>
-              </template>
-              <div class="index-content">
-                <span class="change up">+15.78</span>
-                <span class="change-percent up">+0.69%</span>
-              </div>
-            </el-card>
-          </el-col>
-        </el-row>
+        <div class="market-indices">
+          <div class="index-card">
+            <div class="card-header">
+              <span>上证指数</span>
+              <span class="price up">3,386.23</span>
+            </div>
+            <div class="index-content">
+              <span class="change up">+21.32</span>
+              <span class="change-percent up">+0.63%</span>
+            </div>
+          </div>
+          <div class="index-card">
+            <div class="card-header">
+              <span>深证成指</span>
+              <span class="price down">11,236.32</span>
+            </div>
+            <div class="index-content">
+              <span class="change down">-52.65</span>
+              <span class="change-percent down">-0.47%</span>
+            </div>
+          </div>
+          <div class="index-card">
+            <div class="card-header">
+              <span>创业板指</span>
+              <span class="price up">2,286.45</span>
+            </div>
+            <div class="index-content">
+              <span class="change up">+15.78</span>
+              <span class="change-percent up">+0.69%</span>
+            </div>
+          </div>
+        </div>
 
         <!-- 公司列表 -->
-        <el-card class="stock-list-card">
-          <template #header>
-            <div class="card-header">
-              <span>公司列表</span>
-              <el-button type="primary" @click="handleAddFirm">添加公司</el-button>
-            </div>
-          </template>
-          <el-table :data="firmList" style="width: 100%" v-loading="loading">
-            <el-table-column prop="firmid" label="公司ID" width="100" />
-            <el-table-column prop="firmname" label="公司名称" width="150" />
-            <el-table-column prop="marketvalue" label="市值" width="120" />
-            <el-table-column prop="markettime" label="上市时间" width="120" />
-            <el-table-column prop="firmintro" label="公司介绍" show-overflow-tooltip />
-            <el-table-column label="操作" width="200" fixed="right">
-              <template #default="scope">
-                <el-button size="small" @click="handleEditFirm(scope.row)">编辑</el-button>
-                <el-button size="small" type="danger" @click="handleDeleteFirm(scope.row)">删除</el-button>
-              </template>
-            </el-table-column>
-          </el-table>
-        </el-card>
+        <div class="card stock-list-card">
+          <div class="card-header">
+            <span>公司列表</span>
+            <button class="btn btn-primary" @click="handleAddFirm">添加公司</button>
+          </div>
+          <div class="card-body">
+            <div v-if="loading" class="loading">加载中...</div>
+            <table class="table" v-else>
+              <thead>
+                <tr>
+                  <th style="width: 100px">公司ID</th>
+                  <th style="width: 150px">公司名称</th>
+                  <th style="width: 120px">市值</th>
+                  <th style="width: 120px">上市时间</th>
+                  <th>公司介绍</th>
+                  <th style="width: 200px">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="firm in firmList" :key="firm.firmid">
+                  <td>{{ firm.firmid }}</td>
+                  <td>{{ firm.firmname }}</td>
+                  <td>{{ firm.marketvalue }}</td>
+                  <td>{{ firm.markettime }}</td>
+                  <td class="intro-cell" :title="firm.firmintro">{{ firm.firmintro }}</td>
+                  <td>
+                    <button class="btn btn-small" @click="handleEditFirm(firm)">编辑</button>
+                    <button class="btn btn-small btn-danger" @click="handleDeleteFirm(firm)">删除</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
 
         <!-- 热门股票 -->
-        <el-card class="hot-stocks-card">
-          <template #header>
-            <div class="card-header">
-              <span>热门股票</span>
-              <el-radio-group v-model="hotStockType" size="small">
-                <el-radio-button label="turnover">换手率</el-radio-button>
-                <el-radio-button label="increase">涨幅榜</el-radio-button>
-                <el-radio-button label="decrease">跌幅榜</el-radio-button>
-              </el-radio-group>
+        <div class="card hot-stocks-card">
+          <div class="card-header">
+            <span>热门股票</span>
+            <div class="radio-group">
+              <label class="radio-button" :class="{ active: hotStockType === 'turnover' }">
+                <input type="radio" v-model="hotStockType" value="turnover" />
+                <span>换手率</span>
+              </label>
+              <label class="radio-button" :class="{ active: hotStockType === 'increase' }">
+                <input type="radio" v-model="hotStockType" value="increase" />
+                <span>涨幅榜</span>
+              </label>
+              <label class="radio-button" :class="{ active: hotStockType === 'decrease' }">
+                <input type="radio" v-model="hotStockType" value="decrease" />
+                <span>跌幅榜</span>
+              </label>
             </div>
-          </template>
-          <el-table :data="hotStocks" style="width: 100%">
-            <el-table-column prop="code" label="股票代码" width="120" />
-            <el-table-column prop="name" label="股票名称" width="120" />
-            <el-table-column prop="price" label="最新价" width="100">
-              <template #default="{ row }">
-                <span :class="{ 'up': row.change > 0, 'down': row.change < 0 }">
-                  {{ row.price }}
-                </span>
-              </template>
-            </el-table-column>
-            <el-table-column prop="changePercent" label="涨跌幅" width="100">
-              <template #default="{ row }">
-                <span :class="{ 'up': row.change > 0, 'down': row.change < 0 }">
-                  {{ row.changePercent }}%
-                </span>
-              </template>
-            </el-table-column>
-            <el-table-column prop="turnoverRate" label="换手率" />
-          </el-table>
-        </el-card>
-      </el-main>
+          </div>
+          <div class="card-body">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th style="width: 120px">股票代码</th>
+                  <th style="width: 120px">股票名称</th>
+                  <th style="width: 100px">最新价</th>
+                  <th style="width: 100px">涨跌幅</th>
+                  <th>换手率</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(stock, index) in hotStocks" :key="index">
+                  <td>{{ stock.code }}</td>
+                  <td>{{ stock.name }}</td>
+                  <td :class="{ 'up': stock.change > 0, 'down': stock.change < 0 }">
+                    {{ stock.price }}
+                  </td>
+                  <td :class="{ 'up': stock.change > 0, 'down': stock.change < 0 }">
+                    {{ stock.changePercent }}%
+                  </td>
+                  <td>{{ stock.turnoverRate }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
 
       <!-- 添加/编辑对话框 -->
-      <el-dialog v-model="dialogVisible" :title="dialogTitle" width="50%">
-        <el-form :model="firmForm" :rules="rules" ref="firmFormRef" label-width="100px">
-          <el-form-item label="公司名称" prop="firmname">
-            <el-input v-model="firmForm.firmname" placeholder="请输入公司名称"></el-input>
-          </el-form-item>
-          <el-form-item label="市值" prop="marketvalue">
-            <el-input v-model="firmForm.marketvalue" placeholder="请输入市值">
-              <template #append>亿元</template>
-            </el-input>
-          </el-form-item>
-          <el-form-item label="上市时间" prop="markettime">
-            <el-date-picker
-              v-model="firmForm.markettime"
-              type="date"
-              placeholder="选择上市时间"
-              format="YYYY-MM-DD"
-              value-format="YYYY-MM-DD"
-              style="width: 100%"
-            />
-          </el-form-item>
-          <el-form-item label="公司介绍" prop="firmintro">
-            <el-input
-              v-model="firmForm.firmintro"
-              type="textarea"
-              :rows="4"
-              placeholder="请输入公司介绍"
-            />
-          </el-form-item>
-        </el-form>
-        <template #footer>
-          <span class="dialog-footer">
-            <el-button @click="dialogVisible = false">取 消</el-button>
-            <el-button type="primary" @click="submitForm">确 定</el-button>
-          </span>
-        </template>
-      </el-dialog>
+      <div v-if="dialogVisible" class="dialog-overlay" @click.self="dialogVisible = false">
+        <div class="dialog">
+          <div class="dialog-header">
+            <h3>{{ dialogTitle }}</h3>
+          </div>
+          <div class="dialog-body">
+            <form @submit.prevent="submitForm" ref="firmFormRef">
+              <div class="form-item">
+                <label>公司名称 <span class="required">*</span></label>
+                <input
+                  v-model="firmForm.firmname"
+                  type="text"
+                  placeholder="请输入公司名称"
+                  :class="{ 'error': errors.firmname }"
+                />
+                <span v-if="errors.firmname" class="error-message">{{ errors.firmname }}</span>
+              </div>
+              <div class="form-item">
+                <label>市值 <span class="required">*</span></label>
+                <div class="input-group">
+                  <input
+                    v-model="firmForm.marketvalue"
+                    type="text"
+                    placeholder="请输入市值"
+                    :class="{ 'error': errors.marketvalue }"
+                  />
+                  <span class="input-append">亿元</span>
+                </div>
+                <span v-if="errors.marketvalue" class="error-message">{{ errors.marketvalue }}</span>
+              </div>
+              <div class="form-item">
+                <label>上市时间 <span class="required">*</span></label>
+                <input
+                  v-model="firmForm.markettime"
+                  type="date"
+                  :class="{ 'error': errors.markettime }"
+                />
+                <span v-if="errors.markettime" class="error-message">{{ errors.markettime }}</span>
+              </div>
+              <div class="form-item">
+                <label>公司介绍 <span class="required">*</span></label>
+                <textarea
+                  v-model="firmForm.firmintro"
+                  rows="4"
+                  placeholder="请输入公司介绍"
+                  :class="{ 'error': errors.firmintro }"
+                ></textarea>
+                <span v-if="errors.firmintro" class="error-message">{{ errors.firmintro }}</span>
+              </div>
+            </form>
+          </div>
+          <div class="dialog-footer">
+            <button type="button" class="btn" @click="dialogVisible = false">取 消</button>
+            <button type="button" class="btn btn-primary" @click="submitForm">确 定</button>
+          </div>
+        </div>
+      </div>
 
-      <el-footer height="auto" class="footer">
+      <footer class="footer">
         <div class="disclaimer">
           📜 免责声明：本网站数据仅供参考，不构成投资建议。股市有风险，入市需谨慎。
         </div>
@@ -174,8 +211,8 @@
           <a href="#" @click.prevent="showPrivacyPolicy">🔒 隐私政策</a> |
           <a href="#" @click.prevent="showUserAgreement">用户协议</a>
         </div>
-      </el-footer>
-    </el-container>
+      </footer>
+    </div>
   </div>
 </template>
 
@@ -183,8 +220,8 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '../stores/user'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search } from '@element-plus/icons-vue'
+import { ElMessage, ElMessageBox } from '@/utils/message'
+import Icon from '@/components/icons/Icon.vue'
 import { getFirmList, addFirm, updateFirm, deleteFirm } from '@/api/firm'
 
 const router = useRouter()
@@ -215,6 +252,8 @@ const firmForm = ref({
   firmintro: ''
 })
 const firmFormRef = ref(null)
+const errors = reactive({})
+
 // 表单验证规则
 const rules = {
   firmname: [
@@ -229,6 +268,31 @@ const rules = {
   firmintro: [
     { required: true, message: '请输入公司介绍', trigger: 'blur' }
   ]
+}
+
+// 表单验证函数
+const validateForm = () => {
+  Object.keys(errors).forEach(key => delete errors[key])
+  let valid = true
+
+  if (rules.firmname[0].required && !firmForm.value.firmname) {
+    errors.firmname = rules.firmname[0].message
+    valid = false
+  }
+  if (rules.marketvalue[0].required && !firmForm.value.marketvalue) {
+    errors.marketvalue = rules.marketvalue[0].message
+    valid = false
+  }
+  if (rules.markettime[0].required && !firmForm.value.markettime) {
+    errors.markettime = rules.markettime[0].message
+    valid = false
+  }
+  if (rules.firmintro[0].required && !firmForm.value.firmintro) {
+    errors.firmintro = rules.firmintro[0].message
+    valid = false
+  }
+
+  return valid
 }
 
 const fetchFirmList = async () => {
@@ -258,12 +322,13 @@ const handleAddFirm = () => {
     markettime: '',
     firmintro: ''
   }
+  Object.keys(errors).forEach(key => delete errors[key])
   dialogVisible.value = true
 }
 
 const handleEditFirm = (row) => {
   dialogTitle.value = '编辑公司'
-  console.log('row',row)
+  console.log('row', row)
   firmForm.value = {
     firmid: row.firmid,
     firmname: row.firmname,
@@ -271,6 +336,7 @@ const handleEditFirm = (row) => {
     markettime: row.markettime,
     firmintro: row.firmintro
   }
+  Object.keys(errors).forEach(key => delete errors[key])
   dialogVisible.value = true
 }
 
@@ -296,34 +362,32 @@ const handleDeleteFirm = (row) => {
 }
 
 const submitForm = () => {
-  firmFormRef.value.validate(valid => {
-    if (valid) {
-      console.log('firmForm.value.firmid',firmForm.value.firmid)
-      if (firmForm.value.firmid) {
-        // 更新
-        updateFirm(firmForm.value)
-          .then(response => {
-            ElMessage.success('更新成功')
-            dialogVisible.value = false
-            fetchFirmList()
-          })
-          .catch(error => {
-            ElMessage.error('更新失败')
-          })
-      } else {
-        // 添加
-        addFirm(firmForm.value)
-          .then(response => {
-            ElMessage.success('添加成功')
-            dialogVisible.value = false
-            fetchFirmList()
-          })
-          .catch(error => {
-            ElMessage.error('添加失败')
-          })
-      }
+  if (validateForm()) {
+    console.log('firmForm.value.firmid', firmForm.value.firmid)
+    if (firmForm.value.firmid) {
+      // 更新
+      updateFirm(firmForm.value)
+        .then(response => {
+          ElMessage.success('更新成功')
+          dialogVisible.value = false
+          fetchFirmList()
+        })
+        .catch(error => {
+          ElMessage.error('更新失败')
+        })
+    } else {
+      // 添加
+      addFirm(firmForm.value)
+        .then(response => {
+          ElMessage.success('添加成功')
+          dialogVisible.value = false
+          fetchFirmList()
+        })
+        .catch(error => {
+          ElMessage.error('添加失败')
+        })
     }
-  })
+  }
 }
 
 // 热门股票相关
@@ -380,16 +444,27 @@ onMounted(() => {
 .home-container {
   height: 100vh;
   background-color: #f5f5f5;
+  display: flex;
+  flex-direction: column;
 }
 
-.el-header {
+.container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.header {
   background-color: #fff;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
   padding: 0 20px;
+  height: 60px;
+  display: flex;
+  align-items: center;
 }
 
 .header-content {
-  height: 100%;
+  width: 100%;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -401,14 +476,45 @@ onMounted(() => {
   gap: 20px;
 }
 
+.header-content .left h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.search-input-wrapper {
+  display: flex;
+  width: 300px;
+  border: 1px solid #dcdfe6;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.search-input-wrapper .search-input {
+  flex: 1;
+  padding: 10px 15px;
+  border: none;
+  outline: none;
+}
+
+.search-button {
+  padding: 10px 15px;
+  border: none;
+  background: #409eff;
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.search-button:hover {
+  background: #66b1ff;
+}
+
 .header-content .right {
   display: flex;
   align-items: center;
   gap: 20px;
-}
-
-.search-input {
-  width: 300px;
 }
 
 .welcome-text {
@@ -416,18 +522,79 @@ onMounted(() => {
   color: #606266;
 }
 
-.el-main {
+.btn {
+  padding: 9px 15px;
+  border: 1px solid #dcdfe6;
+  border-radius: 4px;
+  background: white;
+  color: #606266;
+  cursor: pointer;
+  transition: all 0.3s;
+  font-size: 14px;
+}
+
+.btn:hover {
+  border-color: #409eff;
+  color: #409eff;
+}
+
+.btn-primary {
+  background: #409eff;
+  color: white;
+  border-color: #409eff;
+}
+
+.btn-primary:hover {
+  background: #66b1ff;
+  border-color: #66b1ff;
+  color: white;
+}
+
+.btn-danger {
+  background: #f56c6c;
+  color: white;
+  border-color: #f56c6c;
+}
+
+.btn-danger:hover {
+  background: #f78989;
+  border-color: #f78989;
+  color: white;
+}
+
+.btn-small {
+  padding: 5px 10px;
+  font-size: 12px;
+  margin-right: 5px;
+}
+
+.main {
+  flex: 1;
   padding: 20px;
+  overflow-y: auto;
 }
 
 .market-indices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
   margin-bottom: 20px;
 }
 
-.index-header {
+.index-card {
+  background: white;
+  border-radius: 4px;
+  padding: 20px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+}
+
+.index-card .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  margin-bottom: 15px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e4e7ed;
 }
 
 .index-content {
@@ -435,8 +602,10 @@ onMounted(() => {
   gap: 10px;
 }
 
-.stock-list-card,
-.hot-stocks-card {
+.card {
+  background: white;
+  border-radius: 4px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
   margin-bottom: 20px;
 }
 
@@ -444,6 +613,81 @@ onMounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  padding: 15px 20px;
+  border-bottom: 1px solid #e4e7ed;
+}
+
+.card-body {
+  padding: 20px;
+}
+
+.loading {
+  text-align: center;
+  padding: 40px;
+  color: #909399;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table thead {
+  background: #f5f7fa;
+}
+
+.table th,
+.table td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #e4e7ed;
+}
+
+.table th {
+  font-weight: 600;
+  color: #606266;
+}
+
+.intro-cell {
+  max-width: 300px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.radio-group {
+  display: flex;
+  gap: 0;
+}
+
+.radio-button {
+  display: inline-block;
+  padding: 8px 15px;
+  border: 1px solid #dcdfe6;
+  background: white;
+  cursor: pointer;
+  transition: all 0.3s;
+  margin-left: -1px;
+}
+
+.radio-button:first-child {
+  border-radius: 4px 0 0 4px;
+  margin-left: 0;
+}
+
+.radio-button:last-child {
+  border-radius: 0 4px 4px 0;
+}
+
+.radio-button input {
+  display: none;
+}
+
+.radio-button.active {
+  background: #409eff;
+  color: white;
+  border-color: #409eff;
+  z-index: 1;
 }
 
 .up {
@@ -462,6 +706,114 @@ onMounted(() => {
 .change,
 .change-percent {
   font-size: 14px;
+}
+
+.dialog-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  animation: fadeIn 0.3s;
+}
+
+.dialog {
+  background: white;
+  border-radius: 4px;
+  width: 50%;
+  max-width: 600px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+  animation: scaleIn 0.3s;
+}
+
+.dialog-header {
+  padding: 20px;
+  border-bottom: 1px solid #e4e7ed;
+}
+
+.dialog-header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.dialog-body {
+  padding: 20px;
+}
+
+.form-item {
+  margin-bottom: 20px;
+}
+
+.form-item label {
+  display: block;
+  margin-bottom: 8px;
+  color: #606266;
+  font-size: 14px;
+}
+
+.required {
+  color: #f56c6c;
+}
+
+.form-item input,
+.form-item textarea {
+  width: 100%;
+  padding: 10px 15px;
+  border: 1px solid #dcdfe6;
+  border-radius: 4px;
+  font-size: 14px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.form-item input:focus,
+.form-item textarea:focus {
+  border-color: #409eff;
+}
+
+.form-item input.error,
+.form-item textarea.error {
+  border-color: #f56c6c;
+}
+
+.error-message {
+  display: block;
+  color: #f56c6c;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.input-group {
+  display: flex;
+}
+
+.input-group input {
+  border-radius: 4px 0 0 4px;
+}
+
+.input-append {
+  padding: 10px 15px;
+  background: #f5f7fa;
+  border: 1px solid #dcdfe6;
+  border-left: none;
+  border-radius: 0 4px 4px 0;
+  color: #909399;
+}
+
+.dialog-footer {
+  padding: 20px;
+  border-top: 1px solid #e4e7ed;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
 }
 
 .footer {
@@ -491,7 +843,23 @@ onMounted(() => {
   color: #66b1ff;
 }
 
-:deep(.policy-dialog) {
-  max-width: 600px;
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 </style>
